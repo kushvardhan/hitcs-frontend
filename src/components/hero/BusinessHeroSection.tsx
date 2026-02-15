@@ -228,7 +228,7 @@ export default function KineticEnterpriseHub() {
         <div className="grid lg:grid-cols-12 gap-12 lg:gap-24 items-center">
           
           {/* --- LEFT: THE COMMAND CENTER GLASS --- */}
-          <div className="lg:col-span-7 perspective-1000">
+          <div className="lg:col-span-7 perspective-1000 animate-marquee">
             <TitanExecutiveCard/>
           </div>
 
@@ -294,23 +294,6 @@ export default function KineticEnterpriseHub() {
         </div>
       </div>
 
-      <style jsx global>{`
-        @keyframes marquee {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
-        }
-        .animate-marquee {
-          display: flex;
-          width: fit-content;
-          animation: marquee 30s linear infinite;
-        }
-        .animate-marquee:hover {
-          animation-play-state: paused;
-        }
-        .perspective-1000 {
-          perspective: 1000px;
-        }
-      `}</style>
     </section>
   );
 }

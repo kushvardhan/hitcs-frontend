@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import {
   motion,
   useScroll,
@@ -8,91 +8,307 @@ import {
   useAnimationFrame,
   MotionValue,
   useMotionValue,
+  useMotionTemplate,
 } from "framer-motion";
-import { ArrowUpRight, Zap, Globe, ShieldCheck, Cpu } from "lucide-react";
+import { ArrowUpRight, Zap, Globe2, ShieldCheck, Cpu, ArrowRight, Globe, Layers, PlayCircle, Database, Server } from "lucide-react";
 
 /* =========================================================
    UTILITIES
 ========================================================= */
 
-const wrap = (min: number, max: number, v: number): number => {
-  const rangeSize = max - min;
-  return ((((v - min) % rangeSize) + rangeSize) % rangeSize) + min;
-};
+// const wrap = (min: number, max: number, v: number): number => {
+//   const rangeSize = max - min;
+//   return ((((v - min) % rangeSize) + rangeSize) % rangeSize) + min;
+// };
+interface ServiceNode {
+  id: number;
+  icon: React.ElementType;
+  label: string;
+  x: number;
+  y: number;
+  delay: number;
+}
 
-/* =========================================================
-   GRAIN OVERLAY
-========================================================= */
+const services: ServiceNode[] = [
+  { id: 1, icon: ShieldCheck, label: "Cyber-Defense", x: 10, y: 20, delay: 0 },
+  { id: 2, icon: Globe, label: "Global Edge", x: 70, y: 15, delay: 0.2 },
+  { id: 3, icon: Database, label: "Data Lakes", x: 80, y: 60, delay: 0.4 },
+  { id: 4, icon: Cpu, label: "AI Compute", x: 20, y: 70, delay: 0.6 },
+  { id: 5, icon: Server, label: "Cloud Native", x: 45, y: 45, delay: 0.8 },
+];
 
-const GrainOverlay: React.FC = () => (
-  <div className="pointer-events-none fixed inset-0 z-[99] opacity-[0.05] mix-blend-multiply">
-    <svg className="h-full w-full">
-      <filter id="noiseFilter">
-        <feTurbulence
-          type="fractalNoise"
-          baseFrequency="0.6"
-          stitchTiles="stitch"
-        />
-      </filter>
-      <rect width="100%" height="100%" filter="url(#noiseFilter)" />
-    </svg>
-  </div>
-);
+const NextLevelHero: React.FC = () => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [activeNode, setActiveNode] = useState<number | null>(null);
 
-/* =========================================================
-   HERO
-========================================================= */
+  // Scroll Parallax
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start start", "end start"],
+  });
 
-const Hero: React.FC = () => {
-  const container = useRef<HTMLElement | null>(null);
-  const { scrollY } = useScroll();
+  const y = useSpring(useTransform(scrollYProgress, [0, 1], [0, 100]), {
+    stiffness: 50,
+    damping: 20,
+  });
 
-  const y1 = useTransform(scrollY, [0, 1000], [0, 400]);
-  const y2 = useTransform(scrollY, [0, 1000], [0, -400]);
-  const rotate = useTransform(scrollY, [0, 1000], [0, 45]);
+  // Mouse Interaction (Magnetic Effect)
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      // Normalize mouse position (-1 to 1)
+      const x = (e.clientX / window.innerWidth) * 2 - 1;
+      const y = (e.clientY / window.innerHeight) * 2 - 1;
+      mouseX.set(x);
+      mouseY.set(y);
+    };
+    window.addEventListener("mousemove", handleMouseMove);
+    return () => window.removeEventListener("mousemove", handleMouseMove);
+  }, [mouseX, mouseY]);
 
   return (
     <section
-      ref={container}
-      className="relative h-[110vh] w-full flex items-center justify-center overflow-hidden bg-[#050505]"
+      ref={containerRef}
+      className="relative min-h-[110vh] w-full bg-[#FAFAFA] py-4 overflow-hidden flex flex-col justify-center pt-24 pb-12 lg:pt-0"
     >
-      <div className="absolute inset-0 z-0">
-        <motion.div
-          style={{ y: y1, rotate }}
-          className="absolute top-[-10%] left-[-5%] w-[50vw] h-[50vw] rounded-full bg-gradient-to-tr from-purple-600/20 to-blue-600/10 blur-[120px]"
-        />
-        <motion.div
-          style={{ y: y2, rotate }}
-          className="absolute bottom-[-10%] right-[-5%] w-[60vw] h-[60vw] rounded-full bg-gradient-to-bl from-pink-600/10 to-indigo-600/20 blur-[120px]"
-        />
+      {/* ================= BACKGROUND ARCHITECTURE ================= */}
+      
+      {/* 1. The Grid (Blueprint Layer) */}
+      <div className="absolute inset-0 z-0 opacity-[0.4] pointer-events-none">
+         <div 
+           className="absolute inset-0" 
+           style={{ 
+             backgroundImage: 'linear-gradient(to right, #E5E7EB 2px, transparent 2px), linear-gradient(to bottom, #E5E7EB 2px, transparent 2px)',
+             backgroundSize: '60px 60px'
+           }}
+         />
       </div>
 
-      <div className="relative z-10 container mx-auto px-6 flex flex-col items-center text-center">
-        <h1 className="text-5xl sm:text-7xl md:text-9xl font-black tracking-tighter text-white leading-none">
-          CRAFTING <br />
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-blue-400 to-indigo-400">
-            DIGITAL EMPIRES
-          </span>
-        </h1>
+      {/* 2. Ambient Color Washes (Soft Glows) */}
+      <motion.div 
+        style={{ x: useTransform(mouseX, [-1, 1], [-50, 50]), y: useTransform(mouseY, [-1, 1], [-50, 50]) }}
+        className="absolute top-[-20%] left-[-10%] w-[60vw] h-[60vw] bg-blue-100/40 rounded-full blur-[120px] pointer-events-none"
+      />
+      <motion.div 
+        style={{ x: useTransform(mouseX, [-1, 1], [50, -50]), y: useTransform(mouseY, [-1, 1], [50, -50]) }}
+        className="absolute bottom-[-20%] right-[-10%] w-[60vw] h-[60vw] bg-indigo-100/40 rounded-full blur-[120px] pointer-events-none"
+      />
 
-        <p className="mt-8 text-gray-400 text-lg md:text-2xl max-w-2xl font-light">
-          We merge deep-tech engineering with avant-garde aesthetics to build{" "}
-          <span className="text-white font-medium">
-            category-defining
-          </span>{" "}
-          digital experiences.
-        </p>
+      {/* ================= MAIN CONTAINER ================= */}
+      <div className="relative z-10 container mx-auto px-6 lg:px-12 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-0 items-center h-full">
 
-        <button className="mt-12 group relative px-8 py-4 bg-white text-black font-bold rounded-full overflow-hidden transition-all hover:scale-105 active:scale-95">
-          <span className="relative z-10 flex items-center gap-2">
-            Start a Project <ArrowUpRight size={20} />
-          </span>
-        </button>
+        {/* --- LEFT SIDE: The Authority (Content) --- */}
+        <motion.div 
+          initial={{ opacity: 0, x: -50 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.8, ease: "circOut" }}
+          className="flex flex-col items-start justify-center pt-10 lg:pt-0"
+        >
+
+          {/* Headline */}
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[5.2rem] xl:text-[6rem] font-bold tracking-tight text-slate-900 leading-[1.1] lg:leading-[1.05] mb-8">
+            Digital Scale <br />
+            <span className=" text-4xl sm:text-5xl md:text-6xl lg:text-[5.4rem] xl:text-[6.2rem] text-transparent font-black bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-slate-800 animate-gradient-x">
+              Without Limits.
+            </span>
+          </h1>
+
+          {/* Subtext */}
+          <p className="text-lg sm:text-xl text-slate-600 max-w-lg leading-relaxed mb-10 font-light">
+            We build the invisible infrastructure that powers visible success. 
+            From <strong className="text-slate-900 font-medium">zero-trust security</strong> to 
+            <strong className="text-slate-900 font-medium"> hyper-scale cloud architecture</strong>.
+          </p>
+
+          {/* CTA Buttons */}
+          <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+            <button className="group relative px-8 py-4 bg-slate-900 text-white rounded-xl overflow-hidden shadow-2xl shadow-blue-900/20 transition-all hover:scale-[1.02] active:scale-[0.98]">
+              <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-blue-600 to-indigo-600 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <div className="relative z-10 flex items-center gap-3 font-semibold tracking-wide">
+                <span>Start Transformation</span>
+                <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+              </div>
+            </button>
+            
+            <button className="px-8 py-4 rounded-xl border border-slate-200 text-slate-700 font-medium hover:bg-slate-50 hover:border-slate-300 transition-colors flex items-center gap-3 group">
+              <PlayCircle size={20} className="text-slate-400 group-hover:text-blue-600 transition-colors" />
+              <span>See How It Works</span>
+            </button>
+          </div>
+
+        </motion.div>
+
+
+        {/* --- RIGHT SIDE: The Interactive Neural Nexus --- */}
+        <motion.div 
+          style={{ y }} 
+          className="relative h-[50vh] lg:h-[80vh] w-full flex items-center justify-center select-none"
+        >
+          <div className="relative w-full h-full  max-w-lg mx-auto perspective-1000">
+            
+            {/* Connecting Lines (SVG Layer) */}
+            <svg className="absolute inset-0 w-full h-full z-0 overflow-visible opacity-30">
+              <motion.path 
+                d="M 180 200 L 350 180" 
+                stroke="url(#grad1)" strokeWidth="2" fill="none"
+                initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.5, delay: 0.5 }}
+              />
+              <motion.path 
+                d="M 350 180 L 220 350" 
+                stroke="url(#grad1)" strokeWidth="2" fill="none"
+                initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.5, delay: 0.7 }}
+              />
+              <motion.path 
+                d="M 180 200 L 220 350" 
+                stroke="url(#grad1)" strokeWidth="2" fill="none"
+                initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.5, delay: 0.9 }}
+              />
+               <motion.path 
+                d="M 220 350 L 100 350" 
+                stroke="url(#grad1)" strokeWidth="2" fill="none" 
+                strokeDasharray="5,5"
+                initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.5, delay: 1.1 }}
+              />
+              <defs>
+                <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#3B82F6" stopOpacity="0" />
+                  <stop offset="50%" stopColor="#3B82F6" />
+                  <stop offset="100%" stopColor="#3B82F6" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+            </svg>
+
+            {/* The Floating Nodes */}
+            {services.map((node) => (
+              <InteractiveNode 
+                key={node.id}
+                node={node}
+                mouseX={mouseX}
+                mouseY={mouseY}
+                isActive={activeNode === node.id}
+                onHover={() => setActiveNode(node.id)}
+                onLeave={() => setActiveNode(null)}
+              />
+            ))}
+            
+            {/* Center Core (Pulsing Hub) */}
+             <motion.div
+              style={{
+                x: useTransform(mouseX, [-1, 1], [-20, 20]),
+                y: useTransform(mouseY, [-1, 1], [-20, 20]),
+              }}
+              className="absolute left-[40%] top-[40%] w-32 h-32 rounded-full border border-blue-100 bg-white/50 backdrop-blur-sm z-0 flex items-center justify-center shadow-xl"
+            >
+               <div className="absolute inset-0 rounded-full border border-blue-500/20 animate-ping-slow" />
+               <div className="w-24 h-24 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 opacity-10 blur-2xl" />
+            </motion.div>
+
+          </div>
+        </motion.div>
       </div>
+
+      {/* --- SCROLL MOUSE INDICATOR --- */}
+      <motion.div 
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 2, duration: 1 }}
+        className="absolute bottom-6 left-1/2 -translate-x-1/2 hidden md:flex flex-col items-center gap-2"
+      >
+        <div className="w-5 h-9 rounded-full border-2 border-slate-300 flex justify-center p-1">
+          <motion.div 
+            animate={{ y: [0, 12, 0] }}
+            transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
+            className="w-1 h-1 rounded-full bg-slate-400" 
+          />
+        </div>
+      </motion.div>
     </section>
   );
 };
 
+// --- SUBCOMPONENT: INTERACTIVE NODE ---
+const InteractiveNode = ({ 
+  node, mouseX, mouseY, isActive, onHover, onLeave 
+}: { 
+  node: ServiceNode; 
+  mouseX: any; 
+  mouseY: any; 
+  isActive: boolean;
+  onHover: () => void;
+  onLeave: () => void;
+}) => {
+  // Calculate magnetic pull based on position
+  const x = useTransform(mouseX, [-1, 1], [-1 * (node.x / 2), node.x / 2]);
+  const y = useTransform(mouseY, [-1, 1], [-1 * (node.y / 2), node.y / 2]);
+
+  return (
+    <motion.div
+      style={{ 
+        left: `${node.x}%`, 
+        top: `${node.y}%`,
+        x, 
+        y 
+      }}
+      initial={{ scale: 0, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      transition={{ 
+        delay: node.delay, 
+        type: "spring", 
+        stiffness: 260, 
+        damping: 20 
+      }}
+      className="absolute z-10"
+    >
+      <motion.div
+      title={node.label}
+        onMouseEnter={onHover}
+        onMouseLeave={onLeave}
+        whileHover={{ scale: 1.1 }}
+        className={`
+          relative flex items-center gap-3 p-4 rounded-2xl cursor-pointer transition-all duration-300
+          ${isActive ? "bg-slate-900 text-white shadow-2xl scale-110 z-50" : "bg-white text-slate-600 shadow-lg border border-slate-100 hover:border-blue-200"}
+        `}
+      >
+        {/* Icon Container */}
+        <div className={`
+          p-2 rounded-lg transition-colors
+          ${isActive ? "bg-blue-600 text-white" : "bg-slate-50 text-slate-500"}
+        `}>
+          <node.icon size={20} />
+        </div>
+
+
+        {/* Pulse Effect on Active */}
+        {isActive && (
+          <span className="absolute -top-1 -right-1 flex h-3 w-3">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-3 w-3 bg-blue-500"></span>
+          </span>
+        )}
+      </motion.div>
+    </motion.div>
+  );
+};
+
+// Reusable Glass Card Component
+// const GlassCard = ({ icon, label, value, delay }: { icon: React.ReactNode, label: string, value: string, delay: number }) => (
+//   <motion.div
+//     initial={{ opacity: 0, x: 20 }}
+//     animate={{ opacity: 1, x: 0 }}
+//     transition={{ duration: 0.8, delay }}
+//     className="w-64 p-5 bg-white/60 backdrop-blur-md border border-white/50 shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-2xl flex items-center gap-4 hover:-translate-y-1 transition-transform duration-300"
+//   >
+//     <div className="p-3 bg-white rounded-xl shadow-sm border border-slate-100">
+//       {icon}
+//     </div>
+//     <div>
+//       <p className="text-xs text-slate-500 font-bold uppercase tracking-wider">{label}</p>
+//       <p className="text-xl font-bold text-slate-800 font-mono">{value}</p>
+//     </div>
+//   </motion.div>
+// );
 /* =========================================================
    WORK SECTION
 ========================================================= */
@@ -407,8 +623,7 @@ const TestimonialSection = () => {
 const ClientsPage: React.FC = () => {
   return (
     <main className="bg-[#050505] antialiased selection:bg-purple-500 selection:text-white">
-      <GrainOverlay />
-      <Hero />
+      <NextLevelHero />
 
       <div className="bg-white rounded-t-[3rem] -mt-10 relative z-20">
         <Work />
@@ -416,7 +631,7 @@ const ClientsPage: React.FC = () => {
         <section className="bg-black text-white py-24 px-6">
           <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-12 text-center">
             {[
-              { label: "Clients WorldWide", val: "150+", icon: Globe },
+              { label: "Clients WorldWide", val: "150+", icon: Globe2 },
               { label: "Uptime Guaranteed", val: "99.9%", icon: ShieldCheck },
               { label: "Projects Delivered", val: "400+", icon: Zap },
               { label: "Engineering Power", val: "24/7", icon: Cpu },
